@@ -2,7 +2,7 @@
 // Written by tools/make_icons.py from Tessera's icon set (screen_manager/app/tile_icons.py): do not edit.
 #include <cstdint>
 
-namespace esphome::budget_lock {
+namespace esphome::locked_card {
 
 struct IconName { const char *name; uint32_t codepoint; };
 
@@ -163,4 +163,4 @@ inline constexpr IconName ICON_NAMES[] = {
     {"window-shutter-open", 0xF111E},
 };
 
-}  // namespace esphome::budget_lock
+}  // namespace esphome::locked_card

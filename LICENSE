@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-The drawing of the cards (components/budget_lock/budget_lock.cpp, up to the lock, and icons.h) comes from the
+The drawing of the cards (components/locked_card/locked_card.cpp, up to the lock, and icons.h) comes from the
 Custom card plugin by StofLE, https://github.com/StofLE/tessera-plugin-custom-card, under the MIT License:
 see LICENSE.custom_card.

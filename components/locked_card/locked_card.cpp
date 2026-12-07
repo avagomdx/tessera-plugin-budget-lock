@@ -1,4 +1,4 @@
-#include "budget_lock.h"
+#include "locked_card.h"
 #include "icons.h"
 #include <algorithm>
 #include <cmath>
@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace esphome::budget_lock {
+namespace esphome::locked_card {
 
 using tessera::Font;
 using tessera::Tone;
@@ -1259,7 +1259,7 @@ static uint64_t traffic_tiles = 0;
 // ---- The lock ----
 //
 // A tile with a PIN in its options shows a lock until the right PIN was typed on the keypad (the card "unlock", which a
-// tap on the locked tile opens). The PIN unlocks every Budget Lock tile at once, for the tile's "Lock after" seconds;
+// tap on the locked tile opens). The PIN unlocks every Locked card tile at once, for the tile's "Lock after" seconds;
 // standby locks them at once. This keeps eyes off the numbers, nothing more: the PIN travels to the screen with the
 // tile's options, and the tile gets its data while it is locked.
 
@@ -1299,7 +1299,7 @@ static lv_obj_t *centred(lv_obj_t *parent, Font font, theme::Role role, int widt
 // parts large over the page.
 class CardTile : public tessera::Tile {
  public:
-  explicit CardTile(BudgetLock *plugin) : plugin_(plugin), drawing_(plugin) {}
+  explicit CardTile(LockedCard *plugin) : plugin_(plugin), drawing_(plugin) {}
 
   void create(const tessera::TileContext &c) override {
     drawing_.on_tile();
@@ -1374,7 +1374,7 @@ class CardTile : public tessera::Tile {
     shown(locked_, !see);
   }
 
-  BudgetLock *plugin_;
+  LockedCard *plugin_;
   Drawing drawing_;
   tessera::Text entity_;
   std::string pin_;
@@ -1387,7 +1387,7 @@ class CardTile : public tessera::Tile {
 // Tessera draws its frame, its back key and the tile's name as its title. It closes when the lock comes back.
 class DetailCard : public tessera::Card {
  public:
-  explicit DetailCard(BudgetLock *plugin) : plugin_(plugin), drawing_(plugin) {}
+  explicit DetailCard(LockedCard *plugin) : plugin_(plugin), drawing_(plugin) {}
 
   void open(const tessera::CardContext &c) override {
     tile_ = c.tile;
@@ -1402,7 +1402,7 @@ class DetailCard : public tessera::Card {
   void on_picture(lv_obj_t *place, tessera::PictureState state) override { drawing_.picture_came(place, state); }
 
  private:
-  BudgetLock *plugin_;
+  LockedCard *plugin_;
   Drawing drawing_;
   int tile_ = -1;
 };
@@ -1410,7 +1410,7 @@ class DetailCard : public tessera::Card {
 // The keypad: 1 to 9, then back, 0 and OK. The right PIN unlocks at once, without OK.
 class UnlockCard : public tessera::Card {
  public:
-  explicit UnlockCard(BudgetLock *plugin) : plugin_(plugin) {}
+  explicit UnlockCard(LockedCard *plugin) : plugin_(plugin) {}
 
   void open(const tessera::CardContext &c) override {
     tile_ = c.tile;
@@ -1542,17 +1542,17 @@ class UnlockCard : public tessera::Card {
     ui::set_text(note_, note);
   }
 
-  BudgetLock *plugin_;
+  LockedCard *plugin_;
   int tile_ = -1, keys_y_ = 0;
   std::string typed_, note_key_;
   Key keys_[12];
   lv_obj_t *prompt_{}, *dots_{}, *note_{};
 };
 
-void BudgetLock::setup() {
+void LockedCard::setup() {
   add_tile("card", [this]() { return new CardTile(this); });
   add_card("detail", [this]() { return new DetailCard(this); });
   add_card("unlock", [this]() { return new UnlockCard(this); });
 }
 
-}  // namespace esphome::budget_lock
+}  // namespace esphome::locked_card

@@ -8,7 +8,7 @@
     "waiting": "Waiting for Home Assistant",
     "no_elements": "No part to show",
     "decimal_mark": ".",
-    "tile_name": "Budget",
+    "tile_name": "Locked card",
     "locked": "Locked",
     "tap_to_unlock": "Tap to unlock",
     "unlock_title": "Unlock",
@@ -20,11 +20,11 @@
     "key_ok": "OK"
   },
   "app": {
-    "name": "Budget Lock",
-    "summary": "Your Budget cards (or any Custom card sensor) behind a PIN, so not everyone in the house sees your numbers.",
-    "tile_name": "Budget (locked)",
-    "tile_example": "Locked until you type your PIN",
-    "card_name": "Budget, large",
+    "name": "Locked card",
+    "summary": "A Custom card behind a PIN: values, bars, rows and rings from a sensor's elements, for numbers not everyone in the house should see.",
+    "tile_name": "Locked card",
+    "tile_example": "Locked until you type the PIN",
+    "card_name": "Locked card, large",
     "show_name": "Show the name",
     "show_name_hint": "The tile's name over its parts. Off: more room for the parts.",
     "coloured_values": "Values in their colour",
@@ -36,7 +36,7 @@
     "per_row_two": "Two to a row",
     "unlock_name": "Keypad",
     "pin": "PIN",
-    "pin_hint": "4 to 8 digits. Empty: no lock. The right PIN unlocks every Budget Lock tile on this screen.",
+    "pin_hint": "4 to 8 digits. Empty: no lock. The right PIN unlocks every Locked card tile on this screen.",
     "lock_after": "Lock after",
     "lock_after_hint": "How long the tiles stay unlocked. Standby locks them at once."
   }

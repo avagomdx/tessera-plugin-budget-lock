@@ -5,12 +5,12 @@
 #include <cstdint>
 #include <string>
 
-namespace esphome::budget_lock {
+namespace esphome::locked_card {
 
 // The plugin: one tile type ("card") that draws the parts a sensor lists in its attribute `elements`, like the Custom
 // card, but only after the right PIN. A tap on a locked tile opens the keypad ("unlock"); the right PIN unlocks every
-// Budget Lock tile on the screen until the time set in the tile has passed or the screen goes to standby.
-class BudgetLock : public Component, public tessera::Plugin {
+// Locked card tile on the screen until the time set in the tile has passed or the screen goes to standby.
+class LockedCard : public Component, public tessera::Plugin {
  public:
   static constexpr int MAX_TILES = 64;
 
@@ -57,4 +57,4 @@ class BudgetLock : public Component, public tessera::Plugin {
   uint32_t seconds_[MAX_TILES] = {};
 };
 
-}  // namespace esphome::budget_lock
+}  // namespace esphome::locked_card

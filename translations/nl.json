@@ -8,7 +8,7 @@
     "waiting": "Wachten op Home Assistant",
     "no_elements": "Niets om te tonen",
     "decimal_mark": ",",
-    "tile_name": "Budget",
+    "tile_name": "Vergrendelde kaart",
     "locked": "Vergrendeld",
     "tap_to_unlock": "Tik om te ontgrendelen",
     "unlock_title": "Ontgrendelen",
@@ -20,11 +20,11 @@
     "key_ok": "OK"
   },
   "app": {
-    "name": "Budget Lock",
-    "summary": "Je Budget-kaarten (of elke Custom card-sensor) achter een pincode, zodat niet iedereen in huis je cijfers ziet.",
-    "tile_name": "Budget (vergrendeld)",
-    "tile_example": "Vergrendeld tot je je pincode intikt",
-    "card_name": "Budget, groot",
+    "name": "Locked card",
+    "summary": "Een Custom card achter een pincode: waarden, balken, rijen en ringen uit de elements van een sensor, voor cijfers die niet iedereen in huis hoeft te zien.",
+    "tile_name": "Vergrendelde kaart",
+    "tile_example": "Vergrendeld tot je de pincode intikt",
+    "card_name": "Vergrendelde kaart, groot",
     "unlock_name": "Toetsenbord",
     "show_name": "Naam tonen",
     "show_name_hint": "De naam van de tegel boven de onderdelen. Uit: meer ruimte voor de onderdelen.",
@@ -36,7 +36,7 @@
     "per_row_all": "Allemaal op één rij",
     "per_row_two": "Twee per rij",
     "pin": "Pincode",
-    "pin_hint": "4 tot 8 cijfers. Leeg: geen slot. De juiste pincode ontgrendelt alle Budget Lock-tegels op dit scherm.",
+    "pin_hint": "4 tot 8 cijfers. Leeg: geen slot. De juiste pincode ontgrendelt alle Locked card-tegels op dit scherm.",
     "lock_after": "Vergrendelen na",
     "lock_after_hint": "Hoe lang de tegels open blijven. Standby vergrendelt ze meteen."
   }

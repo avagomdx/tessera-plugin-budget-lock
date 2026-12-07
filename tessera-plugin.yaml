@@ -1,14 +1,14 @@
-# Budget Lock: the Custom card behind a PIN. A tile draws the parts a sensor lists in its attribute `elements` (the
-# cards the Budget app sends to Home Assistant), but only after the right PIN on its keypad. Every field is explained in
+# Locked card: the Custom card behind a PIN. A tile draws the parts a sensor lists in its attribute `elements` (a
+# template sensor of your own, or an app that sends such cards), but only after the right PIN on its keypad. Every field is explained in
 # docs/MANIFEST.md of tessera-plugins.
-id: budget_lock
+id: locked_card
 version: 0.1.0
 api: "0.26"
 icon: lock
 maintainer: avagomdx
 license: MIT
 stage: beta
-topics: [money, home]
+topics: [home]
 requires:
   esphome: 2026.6.2
 boards: any
