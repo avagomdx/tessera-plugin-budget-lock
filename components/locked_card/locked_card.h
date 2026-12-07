@@ -14,8 +14,29 @@ namespace esphome::locked_card {
 //
 // The PIN: the tile's own (its option `pin`, shared by its group), else the screen's (the setting "Locked card PIN",
 // a text entity of plugin.yaml). Neither: the tile is not locked.
+// Something with a key that lit up when it was tapped, to go back a moment later.
+struct Lit {
+  virtual ~Lit() = default;
+  virtual void unlight() = 0;
+};
+
 class LockedCard : public Component, public tessera::Plugin {
  public:
+  // A key lights up when it is tapped, as on a phone, and goes back at the next interval (a quarter of a second on).
+  void lit(Lit *what, uint32_t now_ms) {
+    lit_ = what;
+    lit_ms_ = now_ms;
+  }
+  void forget(Lit *what) {
+    if (lit_ == what) lit_ = nullptr;
+  }
+  void on_interval(uint32_t now_ms) override {
+    if (lit_ && now_ms - lit_ms_ >= 150) {
+      Lit *what = lit_;
+      lit_ = nullptr;
+      what->unlight();
+    }
+  }
   static constexpr int MAX_TILES = 64;
   static constexpr int MAX_GROUPS = 8;
 
@@ -102,6 +123,8 @@ class LockedCard : public Component, public tessera::Plugin {
   int8_t tile_group_[MAX_TILES] = {};
   uint32_t seconds_[MAX_TILES] = {};
   uint32_t wait_until_ms_ = 0;
+  Lit *lit_ = nullptr;
+  uint32_t lit_ms_ = 0;
   int wrong_ = 0;
 };
 

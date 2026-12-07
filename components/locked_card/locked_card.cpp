@@ -1407,9 +1407,16 @@ class DetailCard : public tessera::Card {
 };
 
 // The keypad: 1 to 9, then back, 0 and OK. The right PIN unlocks at once, without OK.
-class UnlockCard : public tessera::Card {
+class UnlockCard : public tessera::Card, public Lit {
  public:
   explicit UnlockCard(LockedCard *plugin) : plugin_(plugin) {}
+  ~UnlockCard() override { plugin_->forget(this); }
+
+  // The key tapped last, back to its own colour.
+  void unlight() override {
+    if (lit_ >= 0) ui::set_fill(keys_[lit_].block, Tone::NORMAL, lit_ == 11 ? theme::ACCENT : theme::RAISED);
+    lit_ = -1;
+  }
 
   void open(const tessera::CardContext &c) override {
     tile_ = c.tile;
@@ -1459,6 +1466,11 @@ class UnlockCard : public tessera::Card {
     for (int i = 0; i < 12; i++) {
       const Key &k = keys_[i];
       if (at.x >= k.x && at.x < k.x + k.w && at.y >= k.y && at.y < k.y + k.h) {
+        // The key lights up a shade, as on a phone, until the plugin's next interval.
+        unlight();
+        ui::set_fill(k.block, Tone::NORMAL, i == 11 ? theme::ACCENT_PRESSED : theme::SETTING_KEY_PRESSED);
+        lit_ = i;
+        plugin_->lit(this, millis());
         press(i);
         break;
       }
@@ -1477,6 +1489,7 @@ class UnlockCard : public tessera::Card {
     int x = 0, y = 0, w = 0, h = 0;
     lv_obj_t *block{}, *label{};
   };
+  int lit_ = -1;
 
   void press(int i) {
     if (plugin_->waiting()) return;

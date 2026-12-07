@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 - 2026-12-07
+- The keys of the keypad light up a shade when tapped, as on a phone, and go back a moment later.
+
 ## 0.2.0 - 2026-12-07
 - One PIN for the whole screen: **Screen PIN** in the plugin's settings (Plugins tab, Locked card, Settings). A tile
   needs no PIN of its own any more.
