@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "choose": "Choose sensors",
+    "wrong_entity": "Choose a sensor",
+    "waiting": "Waiting for Home Assistant",
+    "no_elements": "No part to show",
+    "decimal_mark": ".",
+    "tile_name": "Budget",
+    "locked": "Locked",
+    "tap_to_unlock": "Tap to unlock",
+    "unlock_title": "Unlock",
+    "enter_pin": "Enter your PIN",
+    "wrong_pin": "Wrong PIN",
+    "wait": "Too many tries: wait {n} s",
+    "no_pin": "No PIN set for this tile",
+    "key_back": "Back",
+    "key_ok": "OK"
+  },
+  "app": {
+    "name": "Budget Lock",
+    "summary": "Your Budget cards (or any Custom card sensor) behind a PIN, so not everyone in the house sees your numbers.",
+    "tile_name": "Budget (locked)",
+    "tile_example": "Locked until you type your PIN",
+    "card_name": "Budget, large",
+    "show_name": "Show the name",
+    "show_name_hint": "The tile's name over its parts. Off: more room for the parts.",
+    "coloured_values": "Values in their colour",
+    "coloured_values_hint": "The numbers take their part's colour, not only its icon, bar and ring.",
+    "per_row": "Values in a row",
+    "per_row_hint": "How the values and rings stand: as the tile's room makes them largest, all in one row, or two to a row.",
+    "per_row_auto": "Automatic",
+    "per_row_all": "All in one row",
+    "per_row_two": "Two to a row",
+    "unlock_name": "Keypad",
+    "pin": "PIN",
+    "pin_hint": "4 to 8 digits. Empty: no lock. The right PIN unlocks every Budget Lock tile on this screen.",
+    "lock_after": "Lock after",
+    "lock_after_hint": "How long the tiles stay unlocked. Standby locks them at once."
+  }
+}

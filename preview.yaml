@@ -1,0 +1,32 @@
+# What tools/preview.py of the tessera-plugins repository shows (its docs/PREVIEW.md): the Budget app's cards, once
+# without a PIN (open) and once with one (locked). The numbers are made up. Never put a secret here.
+tiles:
+  - tile: card
+    name: Budget Money
+    entity: sensor.budget_money
+    sizes: [2x1, 2x2]
+  - tile: card
+    name: Budget
+    entity: sensor.budget_card_budgets
+    sizes: [2x2, 2x3]
+  - tile: card
+    name: Budget
+    entity: sensor.budget_card_budgets
+    options: { pin: "1234" }
+    sizes: [2x1, 2x2, 2x3]
+states:
+  sensor.budget_money:
+    state: "2026-12-07T10:00:00+01:00"
+    attributes:
+      elements:
+        - "value|500,00|€|Bank|blue|bank"
+        - "value|30,00|€|Cash|mint|cash"
+        - "value|530,00|€|Total|green|wallet"
+  sensor.budget_card_budgets:
+    state: "2026-12-07T10:00:00+01:00"
+    attributes:
+      elements:
+        - "bar|245,10|/ 400 €|Groceries|green|cart|0|400"
+        - "bar|212,50|/ 250 €|Fuel|orange|gas-station|0|250"
+        - "bar|326,00|/ 300 €|Dining out|red|silverware-fork-knife|0|300"
+        - "bar|29,95|/ 100 €|Health care|green|medical-bag|0|100"

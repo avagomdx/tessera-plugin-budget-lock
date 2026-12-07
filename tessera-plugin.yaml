@@ -1,0 +1,48 @@
+# Budget Lock: the Custom card behind a PIN. A tile draws the parts a sensor lists in its attribute `elements` (the
+# cards the Budget app sends to Home Assistant), but only after the right PIN on its keypad. Every field is explained in
+# docs/MANIFEST.md of tessera-plugins.
+id: budget_lock
+version: 0.1.0
+api: "0.26"
+icon: lock
+maintainer: avagomdx
+license: MIT
+stage: beta
+topics: [money, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 14
+
+tiles:
+  - id: card
+    name: tile_name
+    icon: lock
+    sizes: { min: 1x1, max: 4x4, full: true }
+    # The Custom card's parts (eight parts of up to five labels, three blocks and an arc each) and the lock's three labels.
+    memory: 7600
+    pictures: 8
+    domains: [sensor]
+    attributes: [elements, unit_of_measurement]
+    has_attributes: [elements]
+    example: tile_example
+    preview: { title: "{name}", value: "{state}" }
+    options:
+      - { id: pin, kind: text, label: pin, hint: pin_hint }
+      - { id: lock_after, kind: number, min: 10, max: 3600, step: 10, unit: s, default: 60, label: lock_after, hint: lock_after_hint }
+      - { id: show_name, kind: toggle, label: show_name, hint: show_name_hint, default: true }
+      - { id: coloured_values, kind: toggle, label: coloured_values, hint: coloured_values_hint, default: false }
+      - id: per_row
+        kind: choice
+        label: per_row
+        hint: per_row_hint
+        default: auto
+        choices:
+          - { value: auto, label: per_row_auto }
+          - { value: all, label: per_row_all }
+          - { value: two, label: per_row_two }
+
+# A tap on an unlocked tile opens its parts large over the page; a tap on a locked tile opens the keypad.
+cards:
+  - { id: detail, name: card_name, pictures: 8 }
+  - { id: unlock, name: unlock_name }
