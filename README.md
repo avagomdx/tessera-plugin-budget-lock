@@ -10,6 +10,17 @@ rings. For numbers not everyone in the house should see: money, health, a child'
 It shows any sensor with an `elements` attribute in the Custom card's format: a template sensor of your own, or an app
 that sends such cards (the [Budget](https://github.com/avagomdx/budgets) app does, for example).
 
+## What it looks like
+
+On a 4-inch Guition screen (480 × 480). These are illustrations: Tessera draws the real tiles with its own fonts and
+layout, so the details differ.
+
+| Locked | The keypad (a tap on a locked tile) |
+|---|---|
+| <img src="docs/screenshots/locked.png" width="300" alt="Two locked tiles: a lock, Locked, Tap to unlock"> | <img src="docs/screenshots/keypad.png" width="300" alt="Keypad with 1 to 9, Back, 0 and OK, two of four digits typed"> |
+| **Wrong PIN** | **Unlocked** (the same page after the right PIN) |
+| <img src="docs/screenshots/wrong-pin.png" width="300" alt="Keypad saying Wrong PIN"> | <img src="docs/screenshots/unlocked.png" width="300" alt="The page unlocked: money as values, budgets as bars"> |
+
 ## Set up
 
 1. In the Tessera app: **Plugins → Add with a link**, and paste the link of this repository.
