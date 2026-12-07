@@ -15,7 +15,7 @@
     "enter_pin": "Voer je pincode in",
     "wrong_pin": "Verkeerde pincode",
     "wait": "Te vaak fout: wacht {n} s",
-    "no_pin": "Geen pincode ingesteld voor deze tegel",
+    "no_pin": "Geen pincode ingesteld: vul er een in bij de instellingen van de plugin",
     "key_back": "Terug",
     "key_ok": "OK"
   },
@@ -35,9 +35,13 @@
     "per_row_auto": "Automatisch",
     "per_row_all": "Allemaal op één rij",
     "per_row_two": "Twee per rij",
-    "pin": "Pincode",
-    "pin_hint": "4 tot 8 cijfers. Leeg: geen slot. De juiste pincode ontgrendelt alle Locked card-tegels op dit scherm.",
+    "pin": "Eigen pincode",
+    "pin_hint": "4 tot 8 cijfers, voor de groep van deze tegel. Leeg: de pincode van het scherm (de instelling Locked card PIN). Geen van beide: geen slot.",
     "lock_after": "Vergrendelen na",
-    "lock_after_hint": "Hoe lang de tegels open blijven. Standby vergrendelt ze meteen."
+    "lock_after_hint": "Hoe lang de tegels open blijven. Standby vergrendelt ze meteen.",
+    "group": "Groep",
+    "group_hint": "Tegels met dezelfde groep gaan samen open met één pincode, bijvoorbeeld Geld op de ene pagina en Gezondheid op een andere. Leeg: de groep van het scherm.",
+    "setting_pin": "Pincode van het scherm",
+    "setting_pin_hint": "4 tot 8 cijfers: opent elke Locked card-tegel op dit scherm waarvan de groep geen eigen pincode heeft."
   }
 }

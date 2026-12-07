@@ -1,3 +1,20 @@
 # What a screen gets when it takes this plugin. Tessera includes this file from the screen's <name>.plugins.yaml and
 # adds this plugin's components/ folder as an ESPHome external component.
+
+# The screen's PIN, one for every Locked card tile without a PIN of its own (the setting "Locked card PIN", in the
+# plugin's details on the screen's Plugins tab). Kept on the screen; a change takes effect at once.
+text:
+  - platform: template
+    id: locked_card_pin
+    name: "Locked card PIN"
+    icon: mdi:lock
+    mode: password
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    min_length: 0
+    max_length: 8
+    entity_category: config
+
 locked_card:
+  pin: locked_card_pin

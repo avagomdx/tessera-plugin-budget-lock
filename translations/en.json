@@ -15,7 +15,7 @@
     "enter_pin": "Enter your PIN",
     "wrong_pin": "Wrong PIN",
     "wait": "Too many tries: wait {n} s",
-    "no_pin": "No PIN set for this tile",
+    "no_pin": "No PIN set: fill one in under the plugin's settings",
     "key_back": "Back",
     "key_ok": "OK"
   },
@@ -35,9 +35,13 @@
     "per_row_all": "All in one row",
     "per_row_two": "Two to a row",
     "unlock_name": "Keypad",
-    "pin": "PIN",
-    "pin_hint": "4 to 8 digits. Empty: no lock. The right PIN unlocks every Locked card tile on this screen.",
+    "pin": "Own PIN",
+    "pin_hint": "4 to 8 digits, for this tile's group. Empty: the screen's PIN (the plugin's setting Locked card PIN). Neither: no lock.",
     "lock_after": "Lock after",
-    "lock_after_hint": "How long the tiles stay unlocked. Standby locks them at once."
+    "lock_after_hint": "How long the tiles stay unlocked. Standby locks them at once.",
+    "group": "Group",
+    "group_hint": "Tiles with the same group open together with one PIN, for example Money on one page and Health on another. Empty: the screen's group.",
+    "setting_pin": "Screen PIN",
+    "setting_pin_hint": "4 to 8 digits: opens every Locked card tile on this screen whose group has no PIN of its own."
   }
 }

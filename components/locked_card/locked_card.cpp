@@ -1258,9 +1258,9 @@ static uint64_t traffic_tiles = 0;
 
 // ---- The lock ----
 //
-// A tile with a PIN in its options shows a lock until the right PIN was typed on the keypad (the card "unlock", which a
-// tap on the locked tile opens). The PIN unlocks every Locked card tile at once, for the tile's "Lock after" seconds;
-// standby locks them at once. This keeps eyes off the numbers, nothing more: the PIN travels to the screen with the
+// A tile with a PIN (its own, or the screen's setting) shows a lock until the right PIN was typed on the keypad (the
+// card "unlock", which a tap on the locked tile opens). The PIN unlocks every tile of the tile's group at once, for the
+// tile's "Lock after" seconds; standby locks them all at once. This keeps eyes off the numbers, nothing more: the PIN travels to the screen with the
 // tile's options, and the tile gets its data while it is locked.
 
 // Only the digits of what was typed in the inspector, at most eight.
@@ -1306,9 +1306,9 @@ class CardTile : public tessera::Tile {
     entity_ = c.entity ? c.entity : "";
     tile_ = c.tile;
     full_ = c.full;
-    pin_ = digits_of(c.options["pin"] | "");
     const int seconds = c.options["lock_after"] | 60;
-    plugin_->remember(c.tile, pin_, seconds > 0 ? static_cast<uint32_t>(seconds) : 60u);
+    plugin_->remember(c.tile, c.options["group"] | "", digits_of(c.options["pin"] | ""),
+                      seconds > 0 ? static_cast<uint32_t>(seconds) : 60u);
 
     const std::string per_row = c.options["per_row"] | "auto";
     const bool traffic = c.options["traffic_lights"] | false;
@@ -1364,7 +1364,7 @@ class CardTile : public tessera::Tile {
   }
 
  private:
-  bool open() const { return pin_.empty() || plugin_->unlocked(); }
+  bool open() const { return plugin_->pin(tile_).empty() || plugin_->unlocked(tile_); }
   void show_lock() {
     const bool see = open();
     if (see == seen_ && painted_) return;
@@ -1377,7 +1377,6 @@ class CardTile : public tessera::Tile {
   LockedCard *plugin_;
   Drawing drawing_;
   tessera::Text entity_;
-  std::string pin_;
   int tile_ = -1;
   bool full_ = false, seen_ = false, painted_ = false;
   lv_obj_t *content_{}, *locked_{}, *icon_{}, *word_{}, *hint_{};
@@ -1396,7 +1395,7 @@ class DetailCard : public tessera::Card {
   }
   void on_state(JsonObjectConst data) override { drawing_.take(data); }
   void on_tick(uint32_t) override {
-    if (!plugin_->pin(tile_).empty() && !plugin_->unlocked()) tessera::close_card();
+    if (!plugin_->pin(tile_).empty() && !plugin_->unlocked(tile_)) tessera::close_card();
   }
   void on_theme() override { drawing_.paint(); }
   void on_picture(lv_obj_t *place, tessera::PictureState state) override { drawing_.picture_came(place, state); }
@@ -1484,7 +1483,7 @@ class UnlockCard : public tessera::Card {
     note_key_ = "";
     if (i < 9 || i == 10) {
       if (typed_.size() < 8) typed_ += static_cast<char>(i == 10 ? '0' : '1' + i);
-      const std::string &pin = plugin_->pin(tile_);
+      const std::string pin = plugin_->pin(tile_);
       if (!pin.empty() && typed_ == pin) {
         done();
         return;
@@ -1510,7 +1509,7 @@ class UnlockCard : public tessera::Card {
 
   void done() {
     plugin_->right();
-    plugin_->unlock_for(plugin_->seconds(tile_));
+    plugin_->unlock(tile_);
     typed_.clear();
     tessera::refresh();
     tessera::close_card();

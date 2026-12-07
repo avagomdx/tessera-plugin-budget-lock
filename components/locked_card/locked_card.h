@@ -1,6 +1,7 @@
 #pragma once
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
+#include "esphome/components/text/text.h"
 #include "esphome/components/smart_display/plugin_api.h"
 #include <cstdint>
 #include <string>
@@ -8,35 +9,51 @@
 namespace esphome::locked_card {
 
 // The plugin: one tile type ("card") that draws the parts a sensor lists in its attribute `elements`, like the Custom
-// card, but only after the right PIN. A tap on a locked tile opens the keypad ("unlock"); the right PIN unlocks every
-// Locked card tile on the screen until the time set in the tile has passed or the screen goes to standby.
+// card, but only after the right PIN. A tap on a locked tile opens the keypad ("unlock"). The right PIN unlocks every
+// tile of the same group until the time set in the tile has passed or the screen goes to standby.
+//
+// The PIN: the tile's own (its option `pin`, shared by its group), else the screen's (the setting "Locked card PIN",
+// a text entity of plugin.yaml). Neither: the tile is not locked.
 class LockedCard : public Component, public tessera::Plugin {
  public:
   static constexpr int MAX_TILES = 64;
+  static constexpr int MAX_GROUPS = 8;
 
   void setup() override;
   float get_setup_priority() const override { return setup_priority::DATA; }
+  void set_screen_pin(text::Text *pin) { screen_pin_ = pin; }
 
-  // Standby locks at once: the cards close by themselves, the tiles show the lock on their next tick.
+  // Standby locks every group at once: the cards close by themselves, the tiles show the lock on their next tick.
   void on_standby(bool dark) override {
-    if (dark) lock();
+    if (!dark) return;
+    for (auto &g : groups_) g.until_ms = 0;
   }
 
-  bool unlocked() const { return until_ms_ != 0 && static_cast<int32_t>(until_ms_ - millis()) > 0; }
-  void unlock_for(uint32_t seconds) { until_ms_ = millis() + (seconds ? seconds : 60) * 1000u; }
-  void lock() { until_ms_ = 0; }
+  // A tile tells its group, its own PIN (may be empty) and how long it stays open, by its index in the layout, so the
+  // keypad (a card, which gets no options) knows them too.
+  void remember(int tile, const std::string &group, const std::string &pin, uint32_t seconds) {
+    const int g = group_of(group);
+    if (tile >= 0 && tile < MAX_TILES) {
+      tile_group_[tile] = static_cast<int8_t>(g);
+      seconds_[tile] = seconds ? seconds : 60;
+    }
+    if (g >= 0 && !pin.empty()) groups_[g].pin = pin;
+  }
 
-  // A tile's PIN and time, by its index in the layout, so the keypad (a card, which gets no options) knows them.
-  void remember(int tile, const std::string &pin, uint32_t seconds) {
-    if (tile < 0 || tile >= MAX_TILES) return;
-    pins_[tile] = pin;
-    seconds_[tile] = seconds;
+  // The PIN that opens this tile, "" when it has none.
+  std::string pin(int tile) const {
+    const int g = group(tile);
+    if (g >= 0 && !groups_[g].pin.empty()) return groups_[g].pin;
+    return screen_pin();
   }
-  const std::string &pin(int tile) const {
-    static const std::string none;
-    return tile >= 0 && tile < MAX_TILES ? pins_[tile] : none;
+  bool unlocked(int tile) const {
+    const int g = group(tile);
+    return g >= 0 && groups_[g].until_ms != 0 && static_cast<int32_t>(groups_[g].until_ms - millis()) > 0;
   }
-  uint32_t seconds(int tile) const { return tile >= 0 && tile < MAX_TILES ? seconds_[tile] : 60; }
+  void unlock(int tile) {
+    const int g = group(tile);
+    if (g >= 0) groups_[g].until_ms = millis() + seconds(tile) * 1000u;
+  }
 
   // Five wrong PINs in a row: the keypad waits 30 seconds before it takes another.
   bool waiting() const { return static_cast<int32_t>(wait_until_ms_ - millis()) > 0; }
@@ -50,11 +67,42 @@ class LockedCard : public Component, public tessera::Plugin {
   void right() { wrong_ = 0; }
 
  private:
-  uint32_t until_ms_ = 0;
+  struct Group {
+    std::string name, pin;
+    uint32_t until_ms = 0;
+    bool used = false;
+  };
+
+  // Only the digits, at most eight.
+  static std::string digits(const std::string &text) {
+    std::string out;
+    for (char ch : text)
+      if (ch >= '0' && ch <= '9' && out.size() < 8) out += ch;
+    return out;
+  }
+  std::string screen_pin() const { return screen_pin_ ? digits(screen_pin_->state) : std::string(); }
+  int group(int tile) const { return tile >= 0 && tile < MAX_TILES ? tile_group_[tile] : 0; }
+  uint32_t seconds(int tile) const { return tile >= 0 && tile < MAX_TILES && seconds_[tile] ? seconds_[tile] : 60; }
+
+  // A group by its name ("" is the screen's own group); more than MAX_GROUPS names share the last one.
+  int group_of(const std::string &name) {
+    for (int i = 0; i < MAX_GROUPS; i++)
+      if (groups_[i].used && groups_[i].name == name) return i;
+    for (int i = 0; i < MAX_GROUPS; i++)
+      if (!groups_[i].used) {
+        groups_[i].used = true;
+        groups_[i].name = name;
+        return i;
+      }
+    return MAX_GROUPS - 1;
+  }
+
+  text::Text *screen_pin_{};
+  Group groups_[MAX_GROUPS];
+  int8_t tile_group_[MAX_TILES] = {};
+  uint32_t seconds_[MAX_TILES] = {};
   uint32_t wait_until_ms_ = 0;
   int wrong_ = 0;
-  std::string pins_[MAX_TILES];
-  uint32_t seconds_[MAX_TILES] = {};
 };
 
 }  // namespace esphome::locked_card
