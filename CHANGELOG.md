@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-09
+- The pill with the time until the lock comes back is a tile option, Show the time until it locks (on by default), so
+  each tile has it or not.
+
 ## 0.3.0 - 2026-12-08
 - While a tile with a PIN is open, a small pill in its top right corner shows an open lock and how long until it locks
   again (0:45), the last ten seconds in red. A tap on it locks the group at once.

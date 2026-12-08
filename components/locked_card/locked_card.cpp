@@ -1307,6 +1307,7 @@ class CardTile : public tessera::Tile {
     tile_ = c.tile;
     full_ = c.full;
     const int seconds = c.options["lock_after"] | 60;
+    countdown_on_ = c.options["show_countdown"] | true;
     plugin_->remember(c.tile, c.options["group"] | "", digits_of(c.options["pin"] | ""),
                       seconds > 0 ? static_cast<uint32_t>(seconds) : 60u);
 
@@ -1390,7 +1391,8 @@ class CardTile : public tessera::Tile {
 
   // The countdown pill: only on a tile with a PIN that is open, the time left as m:ss, right-aligned at the top.
   void show_countdown() {
-    const uint32_t left = plugin_->pin(tile_).empty() ? 0 : plugin_->seconds_left(tile_);
+    // Not on a tile without a PIN, nor on one whose option Show the time until it locks is off.
+    const uint32_t left = !countdown_on_ || plugin_->pin(tile_).empty() ? 0 : plugin_->seconds_left(tile_);
     countdown_ = left > 0;
     for (lv_obj_t *o : {pill_, pill_icon_, pill_text_}) shown(o, countdown_);
     if (!countdown_) return;
@@ -1428,7 +1430,7 @@ class CardTile : public tessera::Tile {
   Drawing drawing_;
   tessera::Text entity_;
   int tile_ = -1;
-  bool full_ = false, seen_ = false, painted_ = false, countdown_ = false;
+  bool full_ = false, seen_ = false, painted_ = false, countdown_ = false, countdown_on_ = true;
   int width_ = 0, pill_x_ = 0, pill_h_ = 0;
   std::string shown_text_;
   lv_obj_t *content_{}, *locked_{}, *icon_{}, *word_{}, *hint_{}, *pill_{}, *pill_icon_{}, *pill_text_{};

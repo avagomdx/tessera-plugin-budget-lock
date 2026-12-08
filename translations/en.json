@@ -42,6 +42,8 @@
     "group": "Group",
     "group_hint": "Tiles with the same group open together with one PIN, for example Money on one page and Health on another. Empty: the screen's group.",
     "setting_pin": "Screen PIN",
-    "setting_pin_hint": "4 to 8 digits: opens every Locked card tile on this screen whose group has no PIN of its own."
+    "setting_pin_hint": "4 to 8 digits: opens every Locked card tile on this screen whose group has no PIN of its own.",
+    "show_countdown": "Show the time until it locks",
+    "show_countdown_hint": "While the tile is open, a pill in its top right corner shows how long until it locks again; a tap on it locks at once."
   }
 }
