@@ -17,9 +17,9 @@ layout, so the details differ.
 
 | Locked | The keypad (a tap on a locked tile) |
 |---|---|
-| <img src="docs/screenshots/locked.png" width="300" alt="Two locked tiles: a lock, Locked, Tap to unlock"> | <img src="docs/screenshots/keypad.png" width="300" alt="Keypad with 1 to 9, Back, 0 and OK, two of four digits typed"> |
+| <img src="docs/screenshots/locked.png" width="300" alt="Two locked tiles: a lock, Locked, Tap to unlock"> | <img src="docs/screenshots/keypad.png" width="300" alt="A phone's passcode keypad: round keys with their letters, Back and OK as blue words, two of four digits typed"> |
 | **Wrong PIN** | **Unlocked** (the same page after the right PIN) |
-| <img src="docs/screenshots/wrong-pin.png" width="300" alt="Keypad with every dot in red, saying Wrong PIN"> | <img src="docs/screenshots/unlocked.png" width="300" alt="The tile unlocked, with 0:45 and an open lock in its top right corner until it locks again"> |
+| <img src="docs/screenshots/wrong-pin.png" width="300" alt="The passcode keypad with every dot in red, saying Wrong PIN"> | <img src="docs/screenshots/unlocked.png" width="300" alt="The tile unlocked, with 0:45 and an open lock in its top right corner until it locks again"> |
 
 ## Set up
 

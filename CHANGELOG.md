@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 - 2026-12-10
+- New screenshots and store picture with the passcode keypad of 0.4.0.
+
 ## 0.4.0 - 2026-12-10
 - The keypad as a phone's passcode: round keys with the digit large and the letters a phone has under it (ABC, DEF,
   ...); Back and OK as words in the screen's blue, without a key's round. A tapped key lights up, a word turns a shade.
