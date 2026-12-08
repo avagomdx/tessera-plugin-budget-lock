@@ -43,7 +43,12 @@
     "group_hint": "Tegels met dezelfde groep gaan samen open met één pincode, bijvoorbeeld Geld op de ene pagina en Gezondheid op een andere. Leeg: de groep van het scherm.",
     "setting_pin": "Pincode van het scherm",
     "setting_pin_hint": "4 tot 8 cijfers: opent elke Locked card-tegel op dit scherm waarvan de groep geen eigen pincode heeft.",
-    "show_countdown": "Tijd tot vergrendelen tonen",
-    "show_countdown_hint": "Zolang de tegel open is, staat rechtsboven hoelang het nog duurt tot hij weer op slot gaat; een tik erop vergrendelt meteen."
+    "countdown": "Tijd tot vergrendelen",
+    "countdown_hint": "Zolang de tegel open is, staat in deze hoek hoelang het nog duurt tot hij weer op slot gaat; een tik erop vergrendelt meteen.",
+    "corner_top_right": "Rechtsboven",
+    "corner_top_left": "Linksboven",
+    "corner_bottom_right": "Rechtsonder",
+    "corner_bottom_left": "Linksonder",
+    "countdown_off": "Uit"
   }
 }

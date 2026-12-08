@@ -1307,7 +1307,12 @@ class CardTile : public tessera::Tile {
     tile_ = c.tile;
     full_ = c.full;
     const int seconds = c.options["lock_after"] | 60;
-    countdown_on_ = c.options["show_countdown"] | true;
+    // Where the time until it locks stands: a corner, or nowhere.
+    const std::string corner = c.options["countdown"] | "top_right";
+    countdown_on_ = corner != "off";
+    pill_left_ = corner == "top_left" || corner == "bottom_left";
+    pill_bottom_ = corner == "bottom_right" || corner == "bottom_left";
+    height_ = c.height;
     plugin_->remember(c.tile, c.options["group"] | "", digits_of(c.options["pin"] | ""),
                       seconds > 0 ? static_cast<uint32_t>(seconds) : 60u);
 
@@ -1372,7 +1377,8 @@ class CardTile : public tessera::Tile {
   void on_tap() override {
     // The countdown: lock now.
     const auto at = tessera::tap_point();
-    if (countdown_ && at.x >= pill_x_ && at.y >= 0 && at.y < pill_h_ + ui::px(8)) {
+    if (countdown_ && at.x >= pill_x_ - ui::px(8) && at.x < pill_x_ + pill_w_ + ui::px(8) &&
+        at.y >= pill_y_ - ui::px(8) && at.y < pill_y_ + pill_h_ + ui::px(8)) {
       plugin_->lock(tile_);
       show_lock();
       show_countdown();
@@ -1405,15 +1411,17 @@ class CardTile : public tessera::Tile {
     const int tw = ui::text_width(text, Font::BODY) + ui::px(2);
     pill_h_ = std::max(ih, th) + ui::px(2);
     const int w = ui::px(8) + iw + (iw ? ui::px(4) : 0) + tw + ui::px(10);
-    pill_x_ = width_ - w;
-    lv_obj_set_pos(pill_, pill_x_, 0);
+    pill_w_ = w;
+    pill_x_ = pill_left_ ? 0 : width_ - w;
+    pill_y_ = pill_bottom_ ? height_ - pill_h_ : 0;
+    lv_obj_set_pos(pill_, pill_x_, pill_y_);
     lv_obj_set_size(pill_, w, pill_h_);
     lv_obj_set_style_radius(pill_, pill_h_ / 2, 0);
     lv_obj_set_size(pill_icon_, iw + ui::px(2), ih);
-    lv_obj_set_pos(pill_icon_, pill_x_ + ui::px(8), (pill_h_ - ih) / 2);
+    lv_obj_set_pos(pill_icon_, pill_x_ + ui::px(8), pill_y_ + (pill_h_ - ih) / 2);
     ui::set_text(pill_text_, text);
     lv_obj_set_size(pill_text_, tw, th);
-    lv_obj_set_pos(pill_text_, pill_x_ + ui::px(8) + iw + (iw ? ui::px(4) : 0), (pill_h_ - th) / 2);
+    lv_obj_set_pos(pill_text_, pill_x_ + ui::px(8) + iw + (iw ? ui::px(4) : 0), pill_y_ + (pill_h_ - th) / 2);
     // The last ten seconds in the alert's colour.
     ui::set_tone(pill_text_, left <= 10 ? Tone::ALERT : Tone::NORMAL, theme::INK);
   }
@@ -1430,8 +1438,9 @@ class CardTile : public tessera::Tile {
   Drawing drawing_;
   tessera::Text entity_;
   int tile_ = -1;
-  bool full_ = false, seen_ = false, painted_ = false, countdown_ = false, countdown_on_ = true;
-  int width_ = 0, pill_x_ = 0, pill_h_ = 0;
+  bool full_ = false, seen_ = false, painted_ = false, countdown_ = false, countdown_on_ = true, pill_left_ = false,
+       pill_bottom_ = false;
+  int width_ = 0, height_ = 0, pill_x_ = 0, pill_y_ = 0, pill_w_ = 0, pill_h_ = 0;
   std::string shown_text_;
   lv_obj_t *content_{}, *locked_{}, *icon_{}, *word_{}, *hint_{}, *pill_{}, *pill_icon_{}, *pill_text_{};
 };

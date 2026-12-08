@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 - 2026-12-09
+- The time until the lock comes back stands in the corner each tile chooses (top right, top left, bottom right or
+  bottom left), or nowhere: the tile option Time until it locks takes the place of the switch of 0.3.1.
+
 ## 0.3.1 - 2026-12-09
 - The pill with the time until the lock comes back is a tile option, Show the time until it locks (on by default), so
   each tile has it or not.
