@@ -1343,18 +1343,40 @@ class CardTile : public tessera::Tile {
       y += wh + ui::px(8);
       lv_obj_set_pos(hint_, 0, y);
     }
+    // While open: a small pill in the top right corner with an open lock and how long until it locks again ("0:45").
+    // A tap on it locks at once.
+    pill_ = ui::block(c.parent, theme::RAISED);
+    pill_icon_ = ui::label(c.parent, Font::ICON_SMALL, theme::ACCENT);
+    pill_text_ = ui::label(c.parent, Font::BODY, theme::INK);
+    ui::set_text(pill_icon_, ui::covers(ui::icon(0xF0FC6), Font::ICON_SMALL) ? ui::icon(0xF0FC6) : "");
+    width_ = c.width;
     show_lock();
   }
   void on_state(JsonObjectConst data) override { drawing_.take(data); }
-  void on_tick(uint32_t) override { show_lock(); }
+  void on_tick(uint32_t) override {
+    show_lock();
+    show_countdown();
+  }
   void on_theme() override {
     drawing_.paint();
     ui::set_color(icon_, theme::MUTED);
     ui::set_color(word_, theme::INK);
     ui::set_color(hint_, theme::MUTED);
+    ui::set_fill(pill_, Tone::NORMAL, theme::RAISED);
+    ui::set_color(pill_icon_, theme::ACCENT);
+    shown_text_.clear();  // paint the countdown again in the new look
+    show_countdown();
   }
   void on_picture(lv_obj_t *place, tessera::PictureState state) override { drawing_.picture_came(place, state); }
   void on_tap() override {
+    // The countdown: lock now.
+    const auto at = tessera::tap_point();
+    if (countdown_ && at.x >= pill_x_ && at.y >= 0 && at.y < pill_h_ + ui::px(8)) {
+      plugin_->lock(tile_);
+      show_lock();
+      show_countdown();
+      return;
+    }
     if (!open()) {
       tessera::open_card(plugin_->plugin_id(), "unlock", "", tile_, plugin_->text("unlock_title"));
       return;
@@ -1365,6 +1387,34 @@ class CardTile : public tessera::Tile {
 
  private:
   bool open() const { return plugin_->pin(tile_).empty() || plugin_->unlocked(tile_); }
+
+  // The countdown pill: only on a tile with a PIN that is open, the time left as m:ss, right-aligned at the top.
+  void show_countdown() {
+    const uint32_t left = plugin_->pin(tile_).empty() ? 0 : plugin_->seconds_left(tile_);
+    countdown_ = left > 0;
+    for (lv_obj_t *o : {pill_, pill_icon_, pill_text_}) shown(o, countdown_);
+    if (!countdown_) return;
+    char text[12];
+    snprintf(text, sizeof text, "%u:%02u", static_cast<unsigned>(left / 60), static_cast<unsigned>(left % 60));
+    if (text == shown_text_) return;  // nothing changed this second (only at the turn of a second)
+    shown_text_ = text;
+    const int ih = ui::line_height(Font::ICON_SMALL), th = ui::line_height(Font::BODY);
+    const int iw = lv_label_get_text(pill_icon_)[0] ? ui::text_width(lv_label_get_text(pill_icon_), Font::ICON_SMALL) : 0;
+    const int tw = ui::text_width(text, Font::BODY) + ui::px(2);
+    pill_h_ = std::max(ih, th) + ui::px(2);
+    const int w = ui::px(8) + iw + (iw ? ui::px(4) : 0) + tw + ui::px(10);
+    pill_x_ = width_ - w;
+    lv_obj_set_pos(pill_, pill_x_, 0);
+    lv_obj_set_size(pill_, w, pill_h_);
+    lv_obj_set_style_radius(pill_, pill_h_ / 2, 0);
+    lv_obj_set_size(pill_icon_, iw + ui::px(2), ih);
+    lv_obj_set_pos(pill_icon_, pill_x_ + ui::px(8), (pill_h_ - ih) / 2);
+    ui::set_text(pill_text_, text);
+    lv_obj_set_size(pill_text_, tw, th);
+    lv_obj_set_pos(pill_text_, pill_x_ + ui::px(8) + iw + (iw ? ui::px(4) : 0), (pill_h_ - th) / 2);
+    // The last ten seconds in the alert's colour.
+    ui::set_tone(pill_text_, left <= 10 ? Tone::ALERT : Tone::NORMAL, theme::INK);
+  }
   void show_lock() {
     const bool see = open();
     if (see == seen_ && painted_) return;
@@ -1378,8 +1428,10 @@ class CardTile : public tessera::Tile {
   Drawing drawing_;
   tessera::Text entity_;
   int tile_ = -1;
-  bool full_ = false, seen_ = false, painted_ = false;
-  lv_obj_t *content_{}, *locked_{}, *icon_{}, *word_{}, *hint_{};
+  bool full_ = false, seen_ = false, painted_ = false, countdown_ = false;
+  int width_ = 0, pill_x_ = 0, pill_h_ = 0;
+  std::string shown_text_;
+  lv_obj_t *content_{}, *locked_{}, *icon_{}, *word_{}, *hint_{}, *pill_{}, *pill_icon_{}, *pill_text_{};
 };
 
 // The card a tap on the tile opens: the same parts, as large as a card's room takes, with their labels where they fit.
@@ -1533,11 +1585,14 @@ class UnlockCard : public tessera::Card, public Lit {
     const size_t length = std::max(plugin_->pin(tile_).size(), typed_.size());
     std::string dots;
     const bool round = ui::covers("●○", Font::HEADLINE);
+    // A wrong PIN: every dot filled and red until the next key.
+    const bool wrong = note_key_ == "wrong_pin";
     for (size_t n = 0; n < length; n++) {
       if (n) dots += ' ';
-      dots += n < typed_.size() ? (round ? "●" : "*") : (round ? "○" : "_");
+      dots += wrong || n < typed_.size() ? (round ? "●" : "*") : (round ? "○" : "_");
     }
     ui::set_text(dots_, dots);
+    ui::set_tone(dots_, wrong ? Tone::ALERT : Tone::NORMAL, theme::INK);
     std::string note;
     if (plugin_->waiting()) {
       note = tessera::format(plugin_->text("wait"), static_cast<int>(plugin_->wait_seconds()));

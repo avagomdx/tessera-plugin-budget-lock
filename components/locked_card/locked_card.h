@@ -75,6 +75,16 @@ class LockedCard : public Component, public tessera::Plugin {
     const int g = group(tile);
     if (g >= 0) groups_[g].until_ms = millis() + seconds(tile) * 1000u;
   }
+  // Lock a tile's group again at once (a tap on its countdown).
+  void lock(int tile) {
+    const int g = group(tile);
+    if (g >= 0) groups_[g].until_ms = 0;
+  }
+  // How many seconds an open tile stays open; 0 for a locked one.
+  uint32_t seconds_left(int tile) const {
+    if (!unlocked(tile)) return 0;
+    return (groups_[group(tile)].until_ms - millis() + 999) / 1000;
+  }
 
   // Five wrong PINs in a row: the keypad waits 30 seconds before it takes another.
   bool waiting() const { return static_cast<int32_t>(wait_until_ms_ - millis()) > 0; }

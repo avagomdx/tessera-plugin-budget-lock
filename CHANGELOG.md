@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 - 2026-12-08
+- While a tile with a PIN is open, a small pill in its top right corner shows an open lock and how long until it locks
+  again (0:45), the last ten seconds in red. A tap on it locks the group at once.
+- A wrong PIN fills every dot in red until the next key.
+
 ## 0.2.1 - 2026-12-07
 - The keys of the keypad light up a shade when tapped, as on a phone, and go back a moment later.
 
