@@ -1454,19 +1454,32 @@ class DetailCard : public tessera::Card {
   void open(const tessera::CardContext &c) override {
     tile_ = c.tile;
     const bool traffic = c.tile >= 0 && c.tile < 64 && (traffic_tiles >> c.tile & 1);
-    drawing_.create(c.parent, c.width, c.height, false, "", false, false, 0, ui::pictures(), traffic);
+    // The parts on one rounded panel, as a phone's list, a little in from its edges.
+    const int inset = ui::px(12);
+    panel_ = ui::block(c.parent, theme::RAISED);
+    lv_obj_set_pos(panel_, 0, 0);
+    lv_obj_set_size(panel_, c.width, c.height);
+    lv_obj_set_style_radius(panel_, ui::px(16), 0);
+    lv_obj_t *inside = group(c.parent, c.width - 2 * inset, c.height - 2 * inset);
+    lv_obj_set_pos(inside, inset, inset);
+    drawing_.create(inside, c.width - 2 * inset, c.height - 2 * inset, false, "", false, false, 0, ui::pictures(),
+                    traffic);
   }
   void on_state(JsonObjectConst data) override { drawing_.take(data); }
   void on_tick(uint32_t) override {
     if (!plugin_->pin(tile_).empty() && !plugin_->unlocked(tile_)) tessera::close_card();
   }
-  void on_theme() override { drawing_.paint(); }
+  void on_theme() override {
+    ui::set_fill(panel_, Tone::NORMAL, theme::RAISED);
+    drawing_.paint();
+  }
   void on_picture(lv_obj_t *place, tessera::PictureState state) override { drawing_.picture_came(place, state); }
 
  private:
   LockedCard *plugin_;
   Drawing drawing_;
   int tile_ = -1;
+  lv_obj_t *panel_{};
 };
 
 // The keypad: 1 to 9, then back, 0 and OK. The right PIN unlocks at once, without OK.
@@ -1477,7 +1490,10 @@ class UnlockCard : public tessera::Card, public Lit {
 
   // The key tapped last, back to its own colour.
   void unlight() override {
-    if (lit_ >= 0) ui::set_fill(keys_[lit_].block, Tone::NORMAL, lit_ == 11 ? theme::ACCENT : theme::RAISED);
+    if (lit_ >= 0) {
+      if (word_key(lit_)) ui::set_color(keys_[lit_].label, theme::ACCENT);
+      else ui::set_fill(keys_[lit_].block, Tone::NORMAL, theme::RAISED);
+    }
     lit_ = -1;
   }
 
@@ -1498,11 +1514,15 @@ class UnlockCard : public tessera::Card, public Lit {
     lv_obj_set_pos(note_, 0, y);
     y += ui::line_height(Font::BODY) + gap;
 
-    // Keys as large as the room takes, at least a finger wide, at most a little wider than high.
+    // As a phone's passcode: round keys, as large as the room takes and at least a finger wide, each with its digit
+    // and under it the letters a phone has for it; Back and OK as words in the screen's blue, without a key's round.
     const int rows_room = std::max(4 * ui::mm(7) + 3 * gap, h - y - gap);
     const int kh = std::max(ui::mm(7), (rows_room - 3 * gap) / 4);
     const int kw = std::max(ui::mm(7), std::min((w - 2 * gap) / 3, kh * 3 / 2));
+    const int d = std::min(kw, kh);  // the round's size
     const int left = std::max(0, (w - 3 * kw - 2 * gap) / 2);
+    static const char *const LETTERS[10] = {"", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ", "+"};
+    const bool letters = ui::line_height(Font::HEADLINE) + ui::line_height(Font::BODY) <= d - ui::px(4);
     keys_y_ = y;
     for (int i = 0; i < 12; i++) {
       const int col = i % 3, row = i / 3;
@@ -1511,15 +1531,23 @@ class UnlockCard : public tessera::Card, public Lit {
       k.y = y + row * (kh + gap);
       k.w = kw;
       k.h = kh;
-      k.block = ui::block(c.parent, i == 11 ? theme::ACCENT : theme::RAISED);
-      lv_obj_set_pos(k.block, k.x, k.y);
-      lv_obj_set_size(k.block, kw, kh);
-      k.label = centred(c.parent, i == 9 || i == 11 ? Font::BODY_LARGE : Font::HEADLINE,
-                        i == 11 ? theme::ON_ACCENT : theme::INK, kw);
-      const int lh = ui::line_height(i == 9 || i == 11 ? Font::BODY_LARGE : Font::HEADLINE);
-      lv_obj_set_pos(k.label, k.x, k.y + (kh - lh) / 2);
-      ui::set_text(k.label, i < 9 ? std::to_string(i + 1) : i == 10 ? std::string("0")
-                            : plugin_->text(i == 9 ? "key_back" : "key_ok"));
+      k.block = ui::block(c.parent, theme::RAISED);
+      lv_obj_set_pos(k.block, k.x + (kw - d) / 2, k.y + (kh - d) / 2);
+      lv_obj_set_size(k.block, d, d);
+      lv_obj_set_style_radius(k.block, LV_RADIUS_CIRCLE, 0);
+      if (word_key(i)) lv_obj_add_flag(k.block, LV_OBJ_FLAG_HIDDEN);
+      const Font f = word_key(i) ? Font::BODY_LARGE : Font::HEADLINE;
+      k.label = centred(c.parent, f, word_key(i) ? theme::ACCENT : theme::INK, kw);
+      const int digit = i < 9 ? i + 1 : 0;
+      const bool sub = letters && !word_key(i) && *LETTERS[digit];
+      const int lh = ui::line_height(f), sh = sub ? ui::line_height(Font::BODY) : 0;
+      lv_obj_set_pos(k.label, k.x, k.y + (kh - lh - sh) / 2);
+      ui::set_text(k.label, !word_key(i) ? std::to_string(digit) : plugin_->text(i == 9 ? "key_back" : "key_ok"));
+      if (sub) {
+        k.letters = centred(c.parent, Font::BODY, theme::MUTED, kw);
+        lv_obj_set_pos(k.letters, k.x, k.y + (kh - lh - sh) / 2 + lh - ui::px(4));
+        ui::set_text(k.letters, LETTERS[digit]);
+      }
     }
     paint();
   }
@@ -1531,7 +1559,8 @@ class UnlockCard : public tessera::Card, public Lit {
       if (at.x >= k.x && at.x < k.x + k.w && at.y >= k.y && at.y < k.y + k.h) {
         // The key lights up a shade, as on a phone, until the plugin's next interval.
         unlight();
-        ui::set_fill(k.block, Tone::NORMAL, i == 11 ? theme::ACCENT_PRESSED : theme::SETTING_KEY_PRESSED);
+        if (word_key(i)) ui::set_color(k.label, theme::ACCENT_PRESSED);
+        else ui::set_fill(k.block, Tone::NORMAL, theme::SETTING_KEY_PRESSED);
         lit_ = i;
         plugin_->lit(this, millis());
         press(i);
@@ -1543,15 +1572,21 @@ class UnlockCard : public tessera::Card, public Lit {
   void on_theme() override {
     ui::set_color(prompt_, theme::INK);
     ui::set_color(dots_, theme::INK);
-    for (int i = 0; i < 12; i++) ui::set_color(keys_[i].label, i == 11 ? theme::ON_ACCENT : theme::INK);
+    for (int i = 0; i < 12; i++) {
+      ui::set_color(keys_[i].label, word_key(i) ? theme::ACCENT : theme::INK);
+      if (keys_[i].letters) ui::set_color(keys_[i].letters, theme::MUTED);
+      ui::set_fill(keys_[i].block, Tone::NORMAL, theme::RAISED);
+    }
     paint();
   }
 
  private:
   struct Key {
     int x = 0, y = 0, w = 0, h = 0;
-    lv_obj_t *block{}, *label{};
+    lv_obj_t *block{}, *label{}, *letters{};
   };
+  // Back (9) and OK (11) are words, the rest round keys.
+  static bool word_key(int i) { return i == 9 || i == 11; }
   int lit_ = -1;
 
   void press(int i) {

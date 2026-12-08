@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - 2026-12-10
+- The keypad as a phone's passcode: round keys with the digit large and the letters a phone has under it (ABC, DEF,
+  ...); Back and OK as words in the screen's blue, without a key's round. A tapped key lights up, a word turns a shade.
+- The parts of an open tile, large over the page, on one rounded panel, as a phone's list.
+
 ## 0.3.2 - 2026-12-09
 - The time until the lock comes back stands in the corner each tile chooses (top right, top left, bottom right or
   bottom left), or nowhere: the tile option Time until it locks takes the place of the switch of 0.3.1.
